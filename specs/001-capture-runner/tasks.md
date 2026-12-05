@@ -93,6 +93,14 @@
 - [x] T048 [T] [P] [L] Parse v4l2 device-list fixtures. [AC-13]
 - [x] T049 [I] Implement v4l2 parsing.
 
+Review of the device tasks (T046–T049):
+- [x] Pinned dshow fixture, type read from the trailing parenthesis, CRLF kept. [AC-13]
+- [x] Names keep an embedded quote, parentheses, and UTF-8. Identical names stay distinct by alternative name.
+- [x] A non-empty listing that yields no devices returns `E_FFMPEG_INCOMPATIBLE`. An empty listing does not.
+- [x] Fuzz targets cover both parsers.
+- [x] Linux devices come from `/dev/video*` and sysfs. A text line that is not a `/dev/video*` node does not rename the next device. `/dev/media*` and metadata nodes stay out.
+- [x] Parser tests run on Windows and Linux.
+
 ## Phase 4: Record, stop, the MKV-to-MP4 flow and recover
 - [ ] T050 [T] Integration: record lavfi to `out.mp4` for 5 s with `--preset high`. A `.rec.mkv` is written first, then remuxed, and the MP4 is a verified H.264 file of 5 s ±0.5 s. [AC-1]
 - [ ] T051 [I] The `session` record flow and the `proc` spawn, writing MKV.
