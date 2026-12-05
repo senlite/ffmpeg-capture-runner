@@ -1,0 +1,7 @@
+NOTICE
+
+This repository contains ffcr, a command-line tool under the MIT License (see LICENSE).
+
+A release bundle may also contain a separate FFmpeg program. That program is GPL software. ffcr does not link it. The pinned build, its checksum, and the corresponding source archive links are recorded in packaging/ffmpeg.lock.json. See THIRD_PARTY_NOTICES.md.
+
+The rendered release notice is produced from packaging/NOTICE.tmpl when a bundle is built.
