@@ -24,6 +24,8 @@ func run(args []string) int {
 	switch args[0] {
 	case "version":
 		return writeJSON(os.Stdout, ffmpeg.Version())
+	case "still":
+		return cmdStill(args[1:])
 	case "health":
 		flag, code := ffmpegFlag(args[1:])
 		if code != 0 {
@@ -77,6 +79,6 @@ func ffmpegFlag(args []string) (string, int) {
 }
 
 func usage() int {
-	fmt.Fprintln(os.Stderr, "ffcr: usage: ffcr version|health [--json] [--ffmpeg PATH]")
+	fmt.Fprintln(os.Stderr, "ffcr: usage: ffcr version|health|still [--json] [--ffmpeg PATH]")
 	return protocol.ExitCode(protocol.EUsage)
 }
