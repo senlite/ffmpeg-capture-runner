@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -96,27 +97,69 @@ type fetchRunner struct {
 func fetchRunners(t *testing.T) []fetchRunner {
 	t.Helper()
 	root := repoRoot(t)
-	return []fetchRunner{
-		{
+	var runners []fetchRunner
+	if ps := findPowerShell(); ps != "" {
+		runners = append(runners, fetchRunner{
 			name: "powershell",
 			run: func(lock, dest string) (string, error) {
 				script := filepath.Join(root, "scripts", "fetch-ffmpeg.ps1")
-				cmd := exec.Command("powershell", "-NoProfile", "-File", script, "-Lock", lock, "-Dest", dest, "-Platform", "windows-amd64")
+				cmd := exec.Command(ps, "-NoProfile", "-File", script, "-Lock", lock, "-Dest", dest, "-Platform", "windows-amd64")
 				cmd.Dir = root
 				out, err := cmd.CombinedOutput()
 				return string(out), err
 			},
-		},
-		{
+		})
+	} else {
+		t.Log("no PowerShell found; skipping the fetch-ffmpeg.ps1 runner")
+	}
+	if sh := findBash(); sh != "" {
+		runners = append(runners, fetchRunner{
 			name: "bash",
 			run: func(lock, dest string) (string, error) {
-				cmd := exec.Command(`C:\Program Files\Git\bin\bash.exe`, "scripts/fetch-ffmpeg.sh", "--lock", bashPath(lock), "--dest", bashPath(dest), "--platform", "windows-amd64")
+				cmd := exec.Command(sh, "scripts/fetch-ffmpeg.sh", "--lock", bashPath(lock), "--dest", bashPath(dest), "--platform", "windows-amd64")
 				cmd.Dir = root
 				out, err := cmd.CombinedOutput()
 				return string(out), err
 			},
-		},
+		})
+	} else {
+		t.Log("no bash found; skipping the fetch-ffmpeg.sh runner")
 	}
+	if len(runners) == 0 {
+		t.Skip("neither PowerShell nor bash is available")
+	}
+	return runners
+}
+
+// findPowerShell prefers PowerShell 7 (pwsh, present on Linux and Windows CI
+// runners) and falls back to Windows PowerShell.
+func findPowerShell() string {
+	for _, name := range []string{"pwsh", "powershell"} {
+		if p, err := exec.LookPath(name); err == nil {
+			return p
+		}
+	}
+	return ""
+}
+
+// findBash returns Git Bash on Windows (the bash.exe in System32 is WSL and
+// cannot see Windows paths the same way) and bash from PATH elsewhere.
+func findBash() string {
+	if runtime.GOOS == "windows" {
+		for _, p := range []string{
+			filepath.Join(os.Getenv("ProgramFiles"), "Git", "bin", "bash.exe"),
+			`C:\Program Files\Git\bin\bash.exe`,
+		} {
+			if _, err := os.Stat(p); err == nil {
+				return p
+			}
+		}
+		return ""
+	}
+	if p, err := exec.LookPath("bash"); err == nil {
+		return p
+	}
+	return ""
 }
 
 func sampleZip(t *testing.T) []byte {
@@ -177,6 +220,9 @@ func writeFetchLock(t *testing.T, url, sum string) string {
 }
 
 func bashPath(path string) string {
+	if runtime.GOOS != "windows" {
+		return path
+	}
 	vol := filepath.VolumeName(path)
 	rest := strings.TrimPrefix(path, vol)
 	rest = strings.ReplaceAll(rest, `\`, `/`)
