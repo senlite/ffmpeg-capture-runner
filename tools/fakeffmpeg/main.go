@@ -54,6 +54,12 @@ func run(args, env []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	case hasArg(args, "-list_devices"):
 		io.WriteString(stdout, devicesText)
 		return exitCode(ev)
+	case hasArg(args, "-show_format") || hasArg(args, "-show_streams"):
+		if ev["FFCR_FAKE_EXIT"] != "" {
+			return exitCode(ev)
+		}
+		io.WriteString(stdout, probeJSON)
+		return 0
 	}
 	outPath := fileArg(args)
 	if ev["FFCR_FAKE_STILL"] == "1" {
@@ -272,6 +278,8 @@ const formatsText = "File formats:\n" +
 	" D  lavfi            Libavfilter virtual input device\n" +
 	" D  dshow            DirectShow capture\n" +
 	" D  v4l2             Video4Linux2\n"
+
+const probeJSON = `{"format":{"duration":"5.000000","format_name":"mp4"},"streams":[{"codec_type":"video","codec_name":"h264","width":320,"height":240}]}` + "\n"
 
 const devicesText = "[dshow @ 0] DirectShow video devices\n" +
 	"[dshow @ 0]  \"USB Capture\"\n" +
