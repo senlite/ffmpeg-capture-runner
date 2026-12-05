@@ -88,8 +88,8 @@
 - [x] T043 [I] Implement live stills.
 - [x] T044 [T] [P] `probe` on the test file, with errors mapped to structured errors.
 - [x] T045 [I] Implement `probe`.
-- [ ] T046 [T] [P] [W] Parse dshow device-list fixtures. [AC-13]
-- [ ] T047 [I] Implement dshow parsing.
+- [x] T046 [T] [P] [W] Parse dshow device-list fixtures. [AC-13]
+- [x] T047 [I] Implement dshow parsing.
 - [ ] T048 [T] [P] [L] Parse v4l2 device-list fixtures. [AC-13]
 - [ ] T049 [I] Implement v4l2 parsing.
 
