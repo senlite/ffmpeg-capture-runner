@@ -1,0 +1,24 @@
+name: guards
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Guard self-tests
+        run: go test ./internal/repoguard
+      - name: Repository guards
+        run: bash scripts/check-guards.sh
