@@ -12,8 +12,10 @@ jobs:
   banned-words:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Banned-words check
+        env:
+          BANNED_WORDS_EXTRA: ${{ secrets.BANNED_WORDS_EXTRA }}
         run: bash scripts/banned-words.sh
 
   unit:
@@ -26,8 +28,8 @@ jobs:
     env:
       CGO_ENABLED: "0"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
       - name: go vet
@@ -45,8 +47,8 @@ jobs:
     env:
       CGO_ENABLED: "0"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
       - name: Fetch pinned ffmpeg
