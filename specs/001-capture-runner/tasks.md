@@ -19,11 +19,11 @@
 
 ## Phase 0: Bootstrap
 - [x] T000 Create the public repo `senlite/ffmpeg-capture-runner` (decisions D1 to D3 confirmed).
-- [ ] T001 Skeleton (README, LICENSE, THIRD_PARTY_NOTICES, `go.mod`, the Spec Kit layout and the first CI workflow already exist; add the rest):
+- [x] T001 Skeleton (README, LICENSE, THIRD_PARTY_NOTICES, `go.mod`, the Spec Kit layout and the first CI workflow already exist; add the rest):
   - `go.mod` (no cgo) and the layout from plan §3;
   - `LICENSE` (MIT), the `NOTICE` placeholder, `README`;
   - `CONTRIBUTING.md` (test-first rule) and `SECURITY.md`.
-- [ ] T002 [P] `guards.yml`, with a self-test written first for each guard. It checks:
+- [x] T002 [P] `guards.yml`, with a self-test written first for each guard. It checks:
   - the banned-words check (`scripts/banned-words.sh`, already present; add its self-test);
   - `CGO_ENABLED=0`;
   - no FFmpeg binding modules;
@@ -32,11 +32,11 @@
   - the `testsource` tag absent from release builds.
 
   [AC-9] [AC-12]
-- [ ] T003 [P] `ci.yml` matrix: windows-latest and ubuntu-latest × unit and integration.
-- [ ] T004 [P] `packaging/ffmpeg.lock.json`: the **BtbN** GPL win64 and linux64 builds, with SHA-256 values and the source-archive URLs and checksums.
+- [x] T003 [P] `ci.yml` matrix: windows-latest and ubuntu-latest × unit and integration.
+- [x] T004 [P] `packaging/ffmpeg.lock.json`: the **BtbN** GPL win64 and linux64 builds, with SHA-256 values and the source-archive URLs and checksums.
   - [T] `fetch-ffmpeg.ps1` and `.sh` fail on a bad checksum.
   - [I] Implement the fetch scripts.
-- [ ] T005 `tools/fakeffmpeg` with these modes:
+- [x] T005 `tools/fakeffmpeg` with these modes:
   - log the argv it receives;
   - exit with code N;
   - canned `-version`, `-encoders` and `-list_devices` output;
@@ -52,34 +52,34 @@
   [T] Self-tests, then [I] implement the fake.
 
 ## Phase 1: Pure core
-- [ ] T010 [T] Error codes and exit-code mapping, including the new `E_DEVICE_LOST`, `E_DISK_LOW` and `E_DISK_FULL` (exit 9), and `E_REMUX_FAILED` and `E_STILL_FAILED`.
-- [ ] T011 [I] `internal/protocol`: the error codes and exit mapping.
-- [ ] T012 [T] [P] Source parser: `file:`, `dshow:`, `v4l2:` and the `lavfi:` allowlist. Rejects protocol prefixes, a leading `-`, newlines and NUL.
-- [ ] T013 [I] Implement the source parser.
-- [ ] T014 [T] [P] Path validation: Windows drive and UNC paths, `\\?\`, spaces and Unicode, traversal, the extension allowlist (`mp4` and `mkv`; `png` and `jpg`), refusing to overwrite, and a missing parent directory.
-- [ ] T015 [I] Implement path validation.
-- [ ] T016 [T] [P] Number, enum, timestamp and duration bounds. Also size parsing for `--min-free-start` and `--min-free-stop` (`10GiB`, `500MB`), `--no-frames-timeout` from 1 to 60 s, `--still-fps` from 1 to 10, the boolean `--keep-source` / `keep_source`, and that the config defaults (10 GiB, 2 GiB, 5 s, false) are overridable per request.
-- [ ] T017 [I] Implement these validators.
-- [ ] T018 [T] Fuzz targets and the injection corpus. [AC-6]
-- [ ] T019 [I] Fix whatever the fuzzers find, until a 60 s fuzz run is clean.
-- [ ] T020 [T] Golden argv tests for every preset × input × platform, including:
+- [x] T010 [T] Error codes and exit-code mapping, including the new `E_DEVICE_LOST`, `E_DISK_LOW` and `E_DISK_FULL` (exit 9), and `E_REMUX_FAILED` and `E_STILL_FAILED`.
+- [x] T011 [I] `internal/protocol`: the error codes and exit mapping.
+- [x] T012 [T] [P] Source parser: `file:`, `dshow:`, `v4l2:` and the `lavfi:` allowlist. Rejects protocol prefixes, a leading `-`, newlines and NUL.
+- [x] T013 [I] Implement the source parser.
+- [x] T014 [T] [P] Path validation: Windows drive and UNC paths, `\\?\`, spaces and Unicode, traversal, the extension allowlist (`mp4` and `mkv`; `png` and `jpg`), refusing to overwrite, and a missing parent directory.
+- [x] T015 [I] Implement path validation.
+- [x] T016 [T] [P] Number, enum, timestamp and duration bounds. Also size parsing for `--min-free-start` and `--min-free-stop` (`10GiB`, `500MB`), `--no-frames-timeout` from 1 to 60 s, `--still-fps` from 1 to 10, the boolean `--keep-source` / `keep_source`, and that the config defaults (10 GiB, 2 GiB, 5 s, false) are overridable per request.
+- [x] T017 [I] Implement these validators.
+- [x] T018 [T] Fuzz targets and the injection corpus. [AC-6]
+- [x] T019 [I] Fix whatever the fuzzers find, until a 60 s fuzz run is clean.
+- [x] T020 [T] Golden argv tests for every preset × input × platform, including:
   - the **record split graph** (MKV output and the PPM still feed on `pipe:1`, with no `-nostdin`);
   - the **remux** (`-map 0 -c copy -movflags +faststart`, with no encoder options);
   - the still-from-file command;
   - the mpeg4 fallback.
-- [ ] T021 [I] `internal/argv` and the preset table.
-- [ ] T022 [T] [P] JSON Schema samples for every op and event, including the still-during-recording result, the `warning` event, the finalised result (FR-14) and `recover`. **No HTTP schema.**
-- [ ] T023 [I] The schemas and Go types.
+- [x] T021 [I] `internal/argv` and the preset table.
+- [x] T022 [T] [P] JSON Schema samples for every op and event, including the still-during-recording result, the `warning` event, the finalised result (FR-14) and `recover`. **No HTTP schema.**
+- [x] T023 [I] The schemas and Go types.
 
 ## Phase 2: Discovery
-- [ ] T030 [T] FFmpeg resolution order and `E_FFMPEG_NOT_FOUND` (exit 3).
-- [ ] T031 [I] `ffmpeg.Locate`.
-- [ ] T032 [T] Capability parsing (GPL, libx264, input formats) from canned text.
-- [ ] T033 [I] Implement the capability parser.
-- [ ] T034 [T] `health --json` against the fake: `available`, `degraded` (`no_x264`, checksum mismatch), `unavailable` with exit 3, finishing within 2 s even when the fake hangs, and `capabilities.http == false`. [AC-7]
-- [ ] T035 [I] `health` and `version`.
-- [ ] T036 [T] Integration: with the pinned BtbN FFmpeg, `health` reports `available` with libx264. [AC-7]
-- [ ] T037 [I] Implement whatever T036 shows is missing.
+- [x] T030 [T] FFmpeg resolution order and `E_FFMPEG_NOT_FOUND` (exit 3).
+- [x] T031 [I] `ffmpeg.Locate`.
+- [x] T032 [T] Capability parsing (GPL, libx264, input formats) from canned text.
+- [x] T033 [I] Implement the capability parser.
+- [x] T034 [T] `health --json` against the fake: `available`, `degraded` (`no_x264`, checksum mismatch), `unavailable` with exit 3, finishing within 2 s even when the fake hangs, and `capabilities.http == false`. [AC-7]
+- [x] T035 [I] `health` and `version`.
+- [x] T036 [T] Integration: with the pinned BtbN FFmpeg, `health` reports `available` with libx264. [AC-7]
+- [x] T037 [I] Implement whatever T036 shows is missing.
 
 ## Phase 3: Stills (not recording), probe and devices
 - [ ] T040 [T] A still at `00:00:02` gives a PNG. `00:00:12` gives `E_SEEK_OUT_OF_RANGE` with exit 5. [AC-5]
