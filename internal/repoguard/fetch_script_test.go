@@ -234,3 +234,22 @@ func bashPath(path string) string {
 	drive := strings.ToLower(strings.TrimSuffix(vol, ":"))
 	return "/" + drive + rest
 }
+
+func TestMissingScriptRunnerPolicy(t *testing.T) {
+	for _, tc := range []struct {
+		goos string
+		ci   string
+		want bool // true means a missing runner fails the test
+	}{
+		{"windows", "", true},
+		{"windows", "true", true},
+		{"linux", "true", true},
+		{"darwin", "1", true},
+		{"linux", "", false},
+		{"darwin", "", false},
+	} {
+		if got := missingRunnerFails(tc.goos, tc.ci); got != tc.want {
+			t.Errorf("missingRunnerFails(%q, CI=%q) = %v, want %v", tc.goos, tc.ci, got, tc.want)
+		}
+	}
+}
