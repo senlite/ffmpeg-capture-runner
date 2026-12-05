@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -139,14 +140,17 @@ func extractZipBins(archive, dest string) error {
 	defer r.Close()
 	found := 0
 	for _, f := range r.File {
-		if f.FileInfo().IsDir() || !isBinName(filepath.Base(f.Name)) {
+		if err := checkEntryName(f.Name); err != nil {
+			return err
+		}
+		if f.FileInfo().IsDir() || !isBinName(path.Base(f.Name)) {
 			continue
 		}
 		src, err := f.Open()
 		if err != nil {
 			return err
 		}
-		err = writeBin(dest, filepath.Base(f.Name), src)
+		err = writeBin(dest, path.Base(f.Name), src)
 		src.Close()
 		if err != nil {
 			return err
@@ -210,6 +214,21 @@ func writeBin(dest, name string, src io.Reader) error {
 		return copyErr
 	}
 	return closeErr
+}
+
+// checkEntryName rejects archive entry names that could resolve outside the
+// destination directory: absolute paths, drive letters, backslashes and ..
+// segments.
+func checkEntryName(name string) error {
+	if name == "" || strings.ContainsAny(name, "\\:") || strings.HasPrefix(name, "/") {
+		return fmt.Errorf("unsafe archive entry %q", name)
+	}
+	for _, part := range strings.Split(name, "/") {
+		if part == ".." {
+			return fmt.Errorf("unsafe archive entry %q", name)
+		}
+	}
+	return nil
 }
 
 func isBinName(name string) bool {
