@@ -5,8 +5,14 @@
 # word, matched case-insensitively. This project is a general video-capture
 # runner and must stay free of domain-specific vocabulary.
 #
-# The patterns below use one bracketed letter per word (for example "m[e]dical")
-# so that this file does not match its own patterns and needs no exclusion.
+# Two lists are checked:
+# - the public list below, with one bracketed letter per word (for example
+#   "m[e]dical") so that this file does not match its own patterns;
+# - an optional private list from the BANNED_WORDS_EXTRA environment variable
+#   (one extended regex per line), set from a repository secret in CI. When
+#   it is unset or empty, that part is skipped with a notice.
+#
+# Hits are reported as file:line only. The matched text is never printed.
 set -u
 
 cd "$(dirname "$0")/.."
@@ -18,13 +24,24 @@ PATTERNS=(
   'pati[e]nt'
   'hosp[i]tal'
   'dic[o]m'
-  'redacted-pattern-1'
-  'redacted-pattern-2'
   'custo[m]er'
   'legacy[ _-]*d[b]'
   'legacy[ _-]*data[b]ase'
   'legacy[ _-]*exp[o]rt'
 )
+
+EXTRA_COUNT=0
+if [ -n "${BANNED_WORDS_EXTRA:-}" ]; then
+  while IFS= read -r line; do
+    line=${line%$'\r'}
+    [ -n "$line" ] || continue
+    PATTERNS+=("$line")
+    EXTRA_COUNT=$((EXTRA_COUNT + 1))
+  done <<< "$BANNED_WORDS_EXTRA"
+fi
+if [ "$EXTRA_COUNT" -eq 0 ]; then
+  echo "note: BANNED_WORDS_EXTRA not set; checking the public list only"
+fi
 
 REGEX=$(IFS='|'; echo "${PATTERNS[*]}")
 
@@ -35,18 +52,21 @@ else
 fi
 
 hits=0
+idx=0
 for f in "${FILES[@]}"; do
+  idx=$((idx + 1))
   [ -f "$f" ] || continue
-  # Check the file name too.
+  # Check the file name too, without printing it (it may hold the word).
   if printf '%s\n' "$f" | grep -i -E -q -- "$REGEX"; then
-    echo "banned word in file name: $f"
+    echo "banned word in a file name: entry $idx of the file list"
     hits=$((hits + 1))
   fi
-  if out=$(grep -n -I -i -E -- "$REGEX" "$f" 2>/dev/null); then
-    while IFS= read -r line; do
-      echo "$f:$line"
+  # cut keeps only the line number, never the text.
+  if lines=$(grep -n -I -i -E -- "$REGEX" "$f" 2>/dev/null | cut -d: -f1); then
+    for n in $lines; do
+      echo "$f:$n"
       hits=$((hits + 1))
-    done <<< "$out"
+    done
   fi
 done
 
