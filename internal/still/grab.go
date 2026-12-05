@@ -41,24 +41,15 @@ type Result struct {
 	AtS    float64
 }
 
-// Grab writes one frame from a file at At.
-// A timestamp at or past the file duration returns E_SEEK_OUT_OF_RANGE
-// and does not create the output.
+// Grab writes one frame from a file or a live source.
+// A file still needs At. A timestamp at or past the file duration returns
+// E_SEEK_OUT_OF_RANGE and does not create the output.
+// A live still takes the next frame and reports AtS 0.
 func Grab(ctx context.Context, req Request) (Result, error) {
 	if req.FFmpeg == "" {
 		return Result{}, &protocol.Error{Code: protocol.EFFMPEGNotFound, Message: "ffmpeg was not found"}
 	}
 	src, err := request.ParseSource(req.Input)
-	if err != nil {
-		return Result{}, err
-	}
-	if src.Kind != request.SourceFile {
-		return Result{}, &protocol.Error{Code: protocol.EUsage, Message: "still from a live source is not available"}
-	}
-	if req.At == "" {
-		return Result{}, &protocol.Error{Code: protocol.EUsage, Message: "a file still needs a timestamp"}
-	}
-	at, err := request.ParseTimestamp(req.At)
 	if err != nil {
 		return Result{}, err
 	}
@@ -69,25 +60,38 @@ func Grab(ctx context.Context, req Request) (Result, error) {
 		return Result{}, &protocol.Error{Code: protocol.EUsage, Message: "format does not match the output name"}
 	}
 
-	duration, err := mediaDuration(ctx, probeExe(req), src.Path)
-	if err != nil {
-		return Result{}, err
-	}
-	atS := at.Seconds()
-	if atS >= duration {
-		return Result{}, &protocol.Error{
-			Code:    protocol.ESeekOutOfRange,
-			Message: "timestamp is past the end of the file",
-			Detail:  map[string]any{"at_s": atS, "duration_s": duration},
+	atS := 0.0
+	atText := ""
+	if src.Kind == request.SourceFile {
+		if req.At == "" {
+			return Result{}, &protocol.Error{Code: protocol.EUsage, Message: "a file still needs a timestamp"}
 		}
+		at, err := request.ParseTimestamp(req.At)
+		if err != nil {
+			return Result{}, err
+		}
+		duration, err := mediaDuration(ctx, probeExe(req), src.Path)
+		if err != nil {
+			return Result{}, err
+		}
+		atS = at.Seconds()
+		if atS >= duration {
+			return Result{}, &protocol.Error{
+				Code:    protocol.ESeekOutOfRange,
+				Message: "timestamp is past the end of the file",
+				Detail:  map[string]any{"at_s": atS, "duration_s": duration},
+			}
+		}
+		atText = req.At
+		src.Path = filepath.ToSlash(src.Path)
+	} else if req.At != "" {
+		return Result{}, &protocol.Error{Code: protocol.EUsage, Message: "a live still does not take a timestamp"}
 	}
 
-	slash := src
-	slash.Path = filepath.ToSlash(src.Path)
 	args := argv.Still(argv.StillRequest{
-		Source: slash,
+		Source: src,
 		Output: filepath.ToSlash(req.Output),
-		At:     req.At,
+		At:     atText,
 	})
 	if err := runFFmpeg(ctx, req.FFmpeg, args); err != nil {
 		return Result{}, err
