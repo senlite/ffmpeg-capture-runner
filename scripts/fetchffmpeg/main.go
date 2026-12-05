@@ -140,17 +140,21 @@ func extractZipBins(archive, dest string) error {
 	defer r.Close()
 	found := 0
 	for _, f := range r.File {
-		if err := checkEntryName(f.Name); err != nil {
+		if strings.Contains(f.Name, "..") {
+			return fmt.Errorf("unsafe archive entry %q", f.Name)
+		}
+		outPath, err := safeDestPath(dest, f.Name)
+		if err != nil {
 			return err
 		}
-		if f.FileInfo().IsDir() || !isBinName(path.Base(f.Name)) {
+		if f.FileInfo().IsDir() || !isBinName(filepath.Base(outPath)) {
 			continue
 		}
 		src, err := f.Open()
 		if err != nil {
 			return err
 		}
-		err = writeBin(dest, path.Base(f.Name), src)
+		err = writeBin(dest, filepath.Base(outPath), src)
 		src.Close()
 		if err != nil {
 			return err
@@ -229,6 +233,24 @@ func checkEntryName(name string) error {
 		}
 	}
 	return nil
+}
+
+// safeDestPath maps an archive entry to dest/<base name>. It rejects unsafe
+// names (see checkEntryName) and any result that is not directly inside dest.
+func safeDestPath(dest, name string) (string, error) {
+	if err := checkEntryName(name); err != nil {
+		return "", err
+	}
+	base := path.Base(name)
+	if base == "." || base == "/" || base == ".." {
+		return "", fmt.Errorf("unsafe archive entry %q", name)
+	}
+	out := filepath.Join(dest, base)
+	rel, err := filepath.Rel(dest, out)
+	if err != nil || rel != base || strings.HasPrefix(rel, "..") {
+		return "", fmt.Errorf("archive entry %q resolves outside %s", name, dest)
+	}
+	return out, nil
 }
 
 func isBinName(name string) bool {
