@@ -123,6 +123,33 @@ func TestFakeWritesTruncatedOutput(t *testing.T) {
 	}
 }
 
+func TestFakeProbeJSON(t *testing.T) {
+	code, stdout, stderr := runFake(t, []string{"-show_format", "-show_streams", "-of", "json", "file:clip.mp4"}, nil, nil, time.Second)
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	var doc struct {
+		Format struct {
+			Duration   string `json:"duration"`
+			FormatName string `json:"format_name"`
+		} `json:"format"`
+		Streams []struct {
+			CodecName string `json:"codec_name"`
+			Width     int    `json:"width"`
+			Height    int    `json:"height"`
+		} `json:"streams"`
+	}
+	if err := json.Unmarshal(stdout, &doc); err != nil {
+		t.Fatalf("json: %v\n%s", err, stdout)
+	}
+	if doc.Format.Duration != "5.000000" || doc.Format.FormatName != "mp4" {
+		t.Fatalf("format %+v", doc.Format)
+	}
+	if len(doc.Streams) != 1 || doc.Streams[0].CodecName != "h264" || doc.Streams[0].Width != 320 || doc.Streams[0].Height != 240 {
+		t.Fatalf("streams %+v", doc.Streams)
+	}
+}
+
 func TestFakeWritesPNGStill(t *testing.T) {
 	out := filepath.Join(t.TempDir(), "frame.png")
 	code, _, stderr := runFake(t, []string{"-frames:v", "1", "file:" + out}, []string{
