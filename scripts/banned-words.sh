@@ -10,7 +10,9 @@
 #   "m[e]dical") so that this file does not match its own patterns;
 # - an optional private list from the BANNED_WORDS_EXTRA environment variable
 #   (one extended regex per line), set from a repository secret in CI. When
-#   it is unset or empty, that part is skipped with a notice.
+#   it is unset or empty, that part is skipped with a notice, unless
+#   BANNED_WORDS_REQUIRE_EXTRA is set (CI in this repository sets it), in
+#   which case the check fails.
 #
 # Hits are reported as file:line only. The matched text is never printed.
 set -u
@@ -40,6 +42,10 @@ if [ -n "${BANNED_WORDS_EXTRA:-}" ]; then
   done <<< "$BANNED_WORDS_EXTRA"
 fi
 if [ "$EXTRA_COUNT" -eq 0 ]; then
+  if [ -n "${BANNED_WORDS_REQUIRE_EXTRA:-}" ]; then
+    echo "banned-words check FAILED: BANNED_WORDS_EXTRA is required in this repository's CI but is not set" >&2
+    exit 1
+  fi
   echo "note: BANNED_WORDS_EXTRA not set; checking the public list only"
 fi
 
