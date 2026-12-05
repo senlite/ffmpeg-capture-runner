@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/ffcr/v1/message.schema.json",
+  "oneOf": [
+    { "$ref": "#/$defs/request" },
+    { "$ref": "#/$defs/response" },
+    { "$ref": "#/$defs/event" }
+  ],
+  "$defs": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "op", "args"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "op": {
+          "enum": ["record", "still", "stop", "status", "probe", "devices", "recover", "health", "version"]
+        },
+        "args": { "type": "object" }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "ok"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "ok": { "type": "boolean" },
+        "result": { "type": "object" },
+        "error": { "$ref": "#/$defs/error" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "ok": { "const": false } }, "required": ["ok"] },
+          "then": { "required": ["error"] }
+        },
+        {
+          "if": { "properties": { "ok": { "const": true } }, "required": ["ok"] },
+          "then": { "required": ["result"] }
+        },
+        {
+          "if": {
+            "required": ["result"],
+            "properties": { "result": { "required": ["frame_pts_s"] } }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "required": ["output", "width", "height", "frame_pts_s", "latency_ms"],
+                "properties": {
+                  "output": { "type": "string" },
+                  "width": { "type": "integer" },
+                  "height": { "type": "integer" },
+                  "frame_pts_s": { "type": "number" },
+                  "latency_ms": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["result"],
+            "properties": { "result": { "required": ["capabilities"] } }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "properties": {
+                  "capabilities": {
+                    "type": "object",
+                    "required": ["http"],
+                    "properties": { "http": { "const": false } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "event", "data"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "event": { "enum": ["started", "progress", "warning", "stopping", "finalised"] },
+        "data": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "event": { "const": "progress" } }, "required": ["event"] },
+          "then": {
+            "properties": {
+              "data": {
+                "required": ["frame", "fps", "time", "size_bytes", "drop_frames", "dup_frames"],
+                "properties": {
+                  "frame": { "type": "integer" },
+                  "fps": { "type": "number" },
+                  "time": { "type": "string" },
+                  "size_bytes": { "type": "integer" },
+                  "drop_frames": { "type": "integer" },
+                  "dup_frames": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "event": { "const": "warning" } }, "required": ["event"] },
+          "then": {
+            "properties": {
+              "data": {
+                "required": ["code"],
+                "properties": { "code": { "type": "string" } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "event": { "const": "finalised" } }, "required": ["event"] },
+          "then": {
+            "properties": {
+              "data": {
+                "required": ["status", "stop_reason", "source_kept", "duration_s", "size_bytes", "finalised_by", "verified"],
+                "properties": {
+                  "status": { "enum": ["complete", "partial", "failed"] },
+                  "stop_reason": { "enum": ["user", "duration", "device_lost", "disk_low", "disk_full", "killed", "shutdown"] },
+                  "source_kept": { "type": "boolean" },
+                  "duration_s": { "type": "number" },
+                  "size_bytes": { "type": "integer" },
+                  "finalised_by": { "enum": ["q", "signal", "kill"] },
+                  "verified": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "detail": { "type": "object" }
+      }
+    }
+  }
+}

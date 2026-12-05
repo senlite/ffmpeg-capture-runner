@@ -30,4 +30,6 @@ The standard library is used wherever possible. Planned third-party Go modules, 
 
 | Module | Licence | Use |
 |---|---|---|
-| `golang.org/x/sys` | BSD-3-Clause | Windows Job Objects, Ctrl+Break and named mutexes |
+| `golang.org/x/sys` | BSD-3-Clause | Windows Job Objects, Ctrl+Break and named mutexes. Not linked yet |
+| `github.com/santhosh-tekuri/jsonschema/v6` | Apache-2.0 | JSON Schema checks in tests only |
+| `golang.org/x/text` | BSD-3-Clause | Pulled in by the JSON Schema test module |
