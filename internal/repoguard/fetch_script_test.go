@@ -115,7 +115,7 @@ func fetchRunners(t *testing.T) []fetchRunner {
 			},
 		})
 	} else {
-		t.Log("no PowerShell found; skipping the fetch-ffmpeg.ps1 runner")
+		missingRunner(t, "PowerShell")
 	}
 	if sh := findBash(); sh != "" {
 		runners = append(runners, fetchRunner{
@@ -128,12 +128,27 @@ func fetchRunners(t *testing.T) []fetchRunner {
 			},
 		})
 	} else {
-		t.Log("no bash found; skipping the fetch-ffmpeg.sh runner")
+		missingRunner(t, "bash")
 	}
 	if len(runners) == 0 {
-		t.Skip("neither PowerShell nor bash is available")
+		t.Skip("neither PowerShell nor bash is available on this local run")
 	}
 	return runners
+}
+
+// missingRunnerFails reports whether a missing script runner must fail the
+// test: always on Windows, and wherever CI is set. Only local non-Windows
+// runs with CI unset may skip.
+func missingRunnerFails(goos, ci string) bool {
+	return goos == "windows" || ci != ""
+}
+
+func missingRunner(t *testing.T, tool string) {
+	t.Helper()
+	if missingRunnerFails(runtime.GOOS, os.Getenv("CI")) {
+		t.Fatalf("%s is required on Windows and in CI but was not found", tool)
+	}
+	t.Logf("no %s found; skipping its runner on this local run", tool)
 }
 
 // findPowerShell prefers PowerShell 7 (pwsh, present on Linux and Windows CI
@@ -233,4 +248,23 @@ func bashPath(path string) string {
 	rest = strings.ReplaceAll(rest, `\`, `/`)
 	drive := strings.ToLower(strings.TrimSuffix(vol, ":"))
 	return "/" + drive + rest
+}
+
+func TestMissingScriptRunnerPolicy(t *testing.T) {
+	for _, tc := range []struct {
+		goos string
+		ci   string
+		want bool // true means a missing runner fails the test
+	}{
+		{"windows", "", true},
+		{"windows", "true", true},
+		{"linux", "true", true},
+		{"darwin", "1", true},
+		{"linux", "", false},
+		{"darwin", "", false},
+	} {
+		if got := missingRunnerFails(tc.goos, tc.ci); got != tc.want {
+			t.Errorf("missingRunnerFails(%q, CI=%q) = %v, want %v", tc.goos, tc.ci, got, tc.want)
+		}
+	}
 }

@@ -140,17 +140,21 @@ func extractZipBins(archive, dest string) error {
 	defer r.Close()
 	found := 0
 	for _, f := range r.File {
-		if err := checkEntryName(f.Name); err != nil {
+		if strings.Contains(f.Name, "..") {
+			return fmt.Errorf("unsafe archive entry %q", f.Name)
+		}
+		outPath, err := safeDestPath(dest, f.Name)
+		if err != nil {
 			return err
 		}
-		if f.FileInfo().IsDir() || !isBinName(path.Base(f.Name)) {
+		if f.FileInfo().IsDir() || !isBinName(filepath.Base(outPath)) {
 			continue
 		}
 		src, err := f.Open()
 		if err != nil {
 			return err
 		}
-		err = writeBin(dest, path.Base(f.Name), src)
+		err = writeBin(dest, f.Name, src)
 		src.Close()
 		if err != nil {
 			return err
@@ -174,20 +178,34 @@ func extractTarXZBins(archive, dest string) error {
 	if err != nil {
 		return fmt.Errorf("tar: %w\n%s", err, out)
 	}
+	return copyBinsFromTree(tmp, dest)
+}
+
+// copyBinsFromTree copies the ffmpeg and ffprobe binaries found anywhere in
+// tree into dest. Every output path goes through safeDestPath, and only
+// regular files are accepted (a symlinked binary is an error).
+func copyBinsFromTree(tree, dest string) error {
 	found := 0
-	err = filepath.WalkDir(tmp, func(path string, d os.DirEntry, walkErr error) error {
+	err := filepath.WalkDir(tree, func(p string, d os.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
 		if d.IsDir() || !isBinName(d.Name()) {
 			return nil
 		}
-		src, err := os.Open(path)
+		if !d.Type().IsRegular() {
+			return fmt.Errorf("archive entry %s is not a regular file", d.Name())
+		}
+		rel, err := filepath.Rel(tree, p)
+		if err != nil {
+			return err
+		}
+		src, err := os.Open(p)
 		if err != nil {
 			return err
 		}
 		defer src.Close()
-		if err := writeBin(dest, d.Name(), src); err != nil {
+		if err := writeBin(dest, filepath.ToSlash(rel), src); err != nil {
 			return err
 		}
 		found++
@@ -202,8 +220,13 @@ func extractTarXZBins(archive, dest string) error {
 	return nil
 }
 
+// writeBin writes src to the safe destination path for the archive entry
+// name (see safeDestPath).
 func writeBin(dest, name string, src io.Reader) error {
-	outPath := filepath.Join(dest, name)
+	outPath, err := safeDestPath(dest, name)
+	if err != nil {
+		return err
+	}
 	out, err := os.OpenFile(outPath, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
 	if err != nil {
 		return err
@@ -229,6 +252,24 @@ func checkEntryName(name string) error {
 		}
 	}
 	return nil
+}
+
+// safeDestPath maps an archive entry to dest/<base name>. It rejects unsafe
+// names (see checkEntryName) and any result that is not directly inside dest.
+func safeDestPath(dest, name string) (string, error) {
+	if err := checkEntryName(name); err != nil {
+		return "", err
+	}
+	base := path.Base(name)
+	if base == "." || base == "/" || base == ".." {
+		return "", fmt.Errorf("unsafe archive entry %q", name)
+	}
+	out := filepath.Join(dest, base)
+	rel, err := filepath.Rel(dest, out)
+	if err != nil || rel != base || strings.HasPrefix(rel, "..") {
+		return "", fmt.Errorf("archive entry %q resolves outside %s", name, dest)
+	}
+	return out, nil
 }
 
 func isBinName(name string) bool {

@@ -16,10 +16,12 @@ jobs:
       - name: Banned-words check
         env:
           BANNED_WORDS_EXTRA: ${{ secrets.BANNED_WORDS_EXTRA }}
+          # Required on pushes and same-repository pull requests here; forks
+          # (which get no secrets) skip the private list with a notice.
+          BANNED_WORDS_REQUIRE_EXTRA: ${{ github.repository == 'senlite/ffmpeg-capture-runner' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '' }}
         run: bash scripts/banned-words.sh
 
   unit:
-    needs: banned-words
     strategy:
       fail-fast: false
       matrix:
@@ -38,7 +40,6 @@ jobs:
         run: go test ./...
 
   integration:
-    needs: banned-words
     strategy:
       fail-fast: false
       matrix:
