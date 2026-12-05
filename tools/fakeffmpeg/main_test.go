@@ -5,6 +5,8 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"image"
+	_ "image/png"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -118,6 +120,31 @@ func TestFakeWritesTruncatedOutput(t *testing.T) {
 	}
 	if string(body) != "FAKETRUNC" {
 		t.Fatalf("truncated body = %q", body)
+	}
+}
+
+func TestFakeWritesPNGStill(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "frame.png")
+	code, _, stderr := runFake(t, []string{"-frames:v", "1", "file:" + out}, []string{
+		"FFCR_FAKE_STILL=1",
+		"FFCR_FAKE_WIDTH=8",
+		"FFCR_FAKE_HEIGHT=6",
+		"FFCR_FAKE_EXIT=0",
+	}, nil, time.Second)
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	f, err := os.Open(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	cfg, _, err := image.DecodeConfig(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Width != 8 || cfg.Height != 6 {
+		t.Fatalf("png size %dx%d", cfg.Width, cfg.Height)
 	}
 }
 
