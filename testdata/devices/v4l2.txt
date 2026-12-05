@@ -1,0 +1,6 @@
+USB Capture HDMI (usb-0000:00:14.0-1):
+	/dev/video0
+
+Platform Camera (platform:v4l2loopback-000):
+	/dev/video2
+	/dev/video3
