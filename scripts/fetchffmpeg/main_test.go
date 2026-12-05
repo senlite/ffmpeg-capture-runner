@@ -80,3 +80,27 @@ func TestExtractZipBinsWritesOnlyBinariesIntoDest(t *testing.T) {
 		t.Fatal("non-binary entry was extracted")
 	}
 }
+
+func TestSafeDestPathStaysInsideDest(t *testing.T) {
+	dest := t.TempDir()
+	for _, name := range []string{
+		"..",
+		"../ffmpeg.exe",
+		"pkg/../../ffmpeg.exe",
+		"/abs/bin/ffmpeg.exe",
+		`..\ffmpeg.exe`,
+		`C:\bin\ffmpeg.exe`,
+		"",
+	} {
+		if got, err := safeDestPath(dest, name); err == nil {
+			t.Errorf("safeDestPath(%q) = %q, want an error", name, got)
+		}
+	}
+	got, err := safeDestPath(dest, "pkg/bin/ffmpeg.exe")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(dest, "ffmpeg.exe"); got != want {
+		t.Fatalf("safeDestPath = %q, want %q", got, want)
+	}
+}
