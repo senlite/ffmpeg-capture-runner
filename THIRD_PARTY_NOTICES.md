@@ -13,6 +13,8 @@ Release bundles of `ffcr` may ship a ready-made FFmpeg build next to the `ffcr` 
 | Pinned release tag | `autobuild-2026-12-03-12-48` (FFmpeg n8.1.4, GPL) |
 | Windows asset | `ffmpeg-n8.1.4-win64-gpl-8.1.zip` SHA-256 `c20a76695d3f14e1a2fb5923782522d58ebda1937ec97c077ae39a5b388aa517` |
 | Linux asset | `ffmpeg-n8.1.4-linux64-gpl-8.1.tar.xz` SHA-256 `e832b4561680cc0980dbeac8f02c6dcdb5a1a5f97ae8f9ea689df280603bc826` |
+| FFmpeg source archive | <https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n8.1.4.tar.gz> SHA-256 `accaca88bdcfa2ee534ab8fbd49c8d6ec204067f203e4113e02dc9c8cb8446b0` |
+| Build scripts source archive | <https://github.com/FFmpeg-Builds/FFmpeg-Builds/archive/refs/tags/autobuild-2026-12-03-12-48.tar.gz> SHA-256 `224a8b0de0cf3828661b4bcfefe6816105f3e3db57205ae595ce09f52ee41171` |
 | Record | `packaging/ffmpeg.lock.json` |
 | Licence | GNU General Public License. The exact version is recorded in `ffmpeg/BUILDINFO.txt` and in the `-version` and `-buildconf` output of the pinned build |
 | Licence text | `ffmpeg/COPYING.GPL`, included in every release bundle |

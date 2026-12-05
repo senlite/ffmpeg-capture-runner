@@ -82,6 +82,8 @@ func TestLockFileRecordsPinnedBuild(t *testing.T) {
 		"ffmpeg-n8.1.4-linux64-gpl-8.1.tar.xz",
 		"e832b4561680cc0980dbeac8f02c6dcdb5a1a5f97ae8f9ea689df280603bc826",
 		"https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n8.1.4.tar.gz",
+		"accaca88bdcfa2ee534ab8fbd49c8d6ec204067f203e4113e02dc9c8cb8446b0",
+		"224a8b0de0cf3828661b4bcfefe6816105f3e3db57205ae595ce09f52ee41171",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("lock file missing %s", want)
