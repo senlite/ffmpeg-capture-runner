@@ -31,6 +31,17 @@ type Source struct {
 	Generator string
 }
 
+// AcceptSource parses raw and calls spawn only when the source is allowlisted.
+func AcceptSource(raw string, spawn func()) error {
+	if _, err := ParseSource(raw); err != nil {
+		return err
+	}
+	if spawn != nil {
+		spawn()
+	}
+	return nil
+}
+
 // ParseSource accepts file, dshow, v4l2 and allowlisted lavfi inputs.
 func ParseSource(raw string) (Source, error) {
 	if raw == "" || strings.ContainsAny(raw, "\n\r\x00") || strings.HasPrefix(raw, "-") {
