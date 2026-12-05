@@ -12,12 +12,16 @@ jobs:
   banned-words:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Banned-words check
+        env:
+          BANNED_WORDS_EXTRA: ${{ secrets.BANNED_WORDS_EXTRA }}
+          # Required on pushes and same-repository pull requests here; forks
+          # (which get no secrets) skip the private list with a notice.
+          BANNED_WORDS_REQUIRE_EXTRA: ${{ github.repository == 'senlite/ffmpeg-capture-runner' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '' }}
         run: bash scripts/banned-words.sh
 
-  go:
-    needs: banned-words
+  unit:
     strategy:
       fail-fast: false
       matrix:
@@ -26,11 +30,30 @@ jobs:
     env:
       CGO_ENABLED: "0"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
       - name: go vet
         run: go vet ./...
       - name: go test
         run: go test ./...
+
+  integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Fetch pinned ffmpeg
+        shell: bash
+        run: bash scripts/fetch-ffmpeg.sh
+      - name: Integration tests
+        run: go test -tags integration ./...

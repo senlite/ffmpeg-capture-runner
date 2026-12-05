@@ -1,0 +1,1 @@
+{"id":"r1","op":"record","args":{"input":"lavfi:testsrc2","output":"C:/out/a.mp4","preset":"high","keep_source":false}}

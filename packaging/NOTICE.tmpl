@@ -1,0 +1,13 @@
+ffcr {{ .ToolVersion }}
+Licence: MIT
+See LICENSE.
+
+FFmpeg {{ .FFmpegVersion }} (separate program)
+Licence: {{ .FFmpegLicence }}
+Build: {{ .Build }}
+Binary: {{ .AssetURL }}
+Binary SHA-256: {{ .BinarySHA256 }}
+Source archives:
+{{ range .Sources }}- {{ .Name }}: {{ .URL }}
+{{ end }}
+Configure: see ffmpeg/BUILDINFO.txt in the bundle.
