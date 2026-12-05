@@ -90,8 +90,8 @@
 - [x] T045 [I] Implement `probe`.
 - [x] T046 [T] [P] [W] Parse dshow device-list fixtures. [AC-13]
 - [x] T047 [I] Implement dshow parsing.
-- [ ] T048 [T] [P] [L] Parse v4l2 device-list fixtures. [AC-13]
-- [ ] T049 [I] Implement v4l2 parsing.
+- [x] T048 [T] [P] [L] Parse v4l2 device-list fixtures. [AC-13]
+- [x] T049 [I] Implement v4l2 parsing.
 
 ## Phase 4: Record, stop, the MKV-to-MP4 flow and recover
 - [ ] T050 [T] Integration: record lavfi to `out.mp4` for 5 s with `--preset high`. A `.rec.mkv` is written first, then remuxed, and the MP4 is a verified H.264 file of 5 s ±0.5 s. [AC-1]
