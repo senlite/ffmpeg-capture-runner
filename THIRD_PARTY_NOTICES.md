@@ -1,0 +1,30 @@
+# Third-party notices
+
+## FFmpeg (GPL), run as a separate program
+
+`ffcr` does **not** include, link or vendor FFmpeg. It starts the `ffmpeg` and `ffprobe` command-line programs as **separate processes** and talks to them only through command-line arguments, standard input, standard output and standard error. `ffcr` never loads `libav*`, `libsw*`, `libx264` or any other FFmpeg library, and is built with `CGO_ENABLED=0`.
+
+Release bundles of `ffcr` may ship a ready-made FFmpeg build next to the `ffcr` binary, as **separate files** (`ffmpeg/ffmpeg`, `ffmpeg/ffprobe`). That build is:
+
+| Item | Value |
+|---|---|
+| Provider | BtbN FFmpeg-Builds, <https://github.com/BtbN/FFmpeg-Builds> |
+| Build flavour | `gpl` (built with `--enable-gpl`, including libx264) |
+| Pinned release tag, asset URL and SHA-256 | recorded in `packaging/ffmpeg.lock.json` (to be filled in by the build round) |
+| Licence | GNU General Public License. The exact version is recorded in `ffmpeg/BUILDINFO.txt` and in the `-version` and `-buildconf` output of the pinned build |
+| Licence text | `ffmpeg/COPYING.GPL`, included in every release bundle |
+| Corresponding source | The FFmpeg, x264 and other GPL component source archives for the pinned build are mirrored as assets of the matching GitHub release of this repository and linked from the `NOTICE` file in the release |
+
+FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project. FFmpeg licensing details: <https://ffmpeg.org/legal.html>.
+
+**If you redistribute a bundle that contains FFmpeg**, you must include `NOTICE` and `ffmpeg/COPYING.GPL`, keep FFmpeg as a separate file, and make the corresponding source available as the GPL requires. The MIT licence of `ffcr` itself does not change the licence of FFmpeg, and the GPL of FFmpeg does not extend to `ffcr` or to applications that only run it as a separate program.
+
+This file is not legal advice.
+
+## Go dependencies
+
+The standard library is used wherever possible. Planned third-party Go modules, each added only with its licence recorded here:
+
+| Module | Licence | Use |
+|---|---|---|
+| `golang.org/x/sys` | BSD-3-Clause | Windows Job Objects, Ctrl+Break and named mutexes |

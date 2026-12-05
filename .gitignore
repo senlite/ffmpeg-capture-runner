@@ -1,0 +1,10 @@
+# Downloaded FFmpeg builds (fetched by scripts, never committed)
+/tools/ffmpeg/
+/tools/bin/
+*.exe
+/dist/
+/out/
+*.rec.mkv
+*.test
+*.out
+.DS_Store
