@@ -92,3 +92,40 @@ func TestBannedWordsDoesNotEchoPublicMatches(t *testing.T) {
 		t.Fatalf("output must not echo the matched text, got %s", out)
 	}
 }
+
+func TestBannedWordsRequiresExtraListWhenAsked(t *testing.T) {
+	root := plantedTree(t, "video capture\n")
+	t.Setenv("BANNED_WORDS_REQUIRE_EXTRA", "1")
+	out, err := runBannedScript(t, root, "", false)
+	if err == nil {
+		t.Fatalf("a required but unset extra list must fail, output=%s", out)
+	}
+	if !strings.Contains(out, "BANNED_WORDS_EXTRA is required") {
+		t.Fatalf("output should explain the failure, got %s", out)
+	}
+	out, err = runBannedScript(t, root, "zq[x]v", true)
+	if err != nil {
+		t.Fatalf("a required and set extra list should pass a clean tree: %v\n%s", err, out)
+	}
+}
+
+func TestCIRequiresExtraListOnlyInThisRepository(t *testing.T) {
+	body, err := os.ReadFile(filepath.Join(repoRoot(t), ".github", "workflows", "ci.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(body)
+	for _, want := range []string{
+		"BANNED_WORDS_REQUIRE_EXTRA: ${{ github.repository == 'senlite/ffmpeg-capture-runner' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '' }}",
+		"BANNED_WORDS_EXTRA: ${{ secrets.BANNED_WORDS_EXTRA }}",
+	} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("ci.yml is missing %s", want)
+		}
+	}
+	// The other jobs must not wait on the banned-words job, so they still
+	// report their own result while the secret is missing.
+	if strings.Contains(text, "needs: banned-words") {
+		t.Fatal("ci.yml jobs must not depend on the banned-words job")
+	}
+}
