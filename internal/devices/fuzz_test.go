@@ -31,6 +31,24 @@ func FuzzParseDShow(f *testing.F) {
 	})
 }
 
+func FuzzParseV4L2(f *testing.F) {
+	root := repoRoot(f)
+	for _, name := range []string{"v4l2.txt", "v4l2-media.txt"} {
+		body, err := os.ReadFile(filepath.Join(root, "testdata", "devices", name))
+		if err != nil {
+			f.Fatal(err)
+		}
+		f.Add(string(body))
+	}
+	f.Add("")
+	f.Add("/dev/media0\n/dev/video0\n")
+	f.Add("UVC Camera (usb-1):\r\n\t/dev/video0\r\n\t/dev/video1 (metadata)\r\n\t/dev/media0\r\n")
+	f.Fuzz(func(t *testing.T, text string) {
+		got, _ := devices.ParseV4L2(text)
+		assertAttached(t, got)
+	})
+}
+
 func assertAttached(t *testing.T, got []devices.Device) {
 	t.Helper()
 	for i, d := range got {
