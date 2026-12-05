@@ -1,0 +1,10 @@
+[dshow @ 000000000000] DirectShow video devices (some may be both video and audio devices)
+[dshow @ 000000000000]  "USB Capture HDMI"
+[dshow @ 000000000000]     Alternative name "@device_pnp_usb-534d-2109"
+[dshow @ 000000000000]  "Integrated Camera"
+[dshow @ 000000000000]     Alternative name "@device_pnp_usb-04f2-b6dd"
+[dshow @ 000000000000] DirectShow audio devices
+[dshow @ 000000000000]  "Microphone (USB Capture HDMI)"
+[dshow @ 000000000000]     Alternative name "@device_cm_wave_1"
+[dshow @ 000000000000]  "USB Capture Audio"
+[dshow @ 000000000000] dummy: Immediate exit requested

@@ -33,6 +33,12 @@ The initial releases use a pinned, ready-made GPL build from [BtbN/FFmpeg-Builds
 
 FFmpeg is found in this order: `--ffmpeg PATH`, the `FFCR_FFMPEG` environment variable, an `ffmpeg/` directory next to `ffcr`, then `PATH`. `ffcr health --json` reports which one it found, with its SHA-256.
 
+## Device listing
+
+On Windows the listing is ffmpeg's dshow output from `ffmpeg -hide_banner -list_devices true -f dshow -i dummy`. Each device line is a quoted name and a trailing type, `(video)`, `(audio)`, `(audio, video)` or `(none)`. The alternative name is the next line.
+
+On Linux the listing is the `/dev/video*` directory. The name of `videoN` is read from `/sys/class/video4linux/videoN/name`. v4l2-ctl is not required. A node whose `index` file is not 0 is omitted when another `video*` node has the same device identity, so a metadata-only node stays out and the capture node stays in.
+
 ## Development
 
 ```

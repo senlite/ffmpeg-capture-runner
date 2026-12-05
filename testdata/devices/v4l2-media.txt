@@ -1,0 +1,11 @@
+USB Capture HDMI (usb-0000:00:14.0-1):
+	/dev/media0
+	/dev/video0
+
+UVC Camera (usb-0000:00:14.0-1):
+	/dev/video1
+	/dev/video2 (metadata)
+	/dev/media0
+
+Platform Camera (platform:v4l2loopback-000):
+	/dev/video3

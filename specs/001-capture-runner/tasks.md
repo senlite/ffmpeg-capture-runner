@@ -82,16 +82,24 @@
 - [x] T037 [I] Implement whatever T036 shows is missing.
 
 ## Phase 3: Stills (not recording), probe and devices
-- [ ] T040 [T] A still at `00:00:02` gives a PNG. `00:00:12` gives `E_SEEK_OUT_OF_RANGE` with exit 5. [AC-5]
-- [ ] T041 [I] Implement still from a file.
-- [ ] T042 [T] A still from a live lavfi source, with golden tests for the dshow and v4l2 variants.
-- [ ] T043 [I] Implement live stills.
-- [ ] T044 [T] [P] `probe` on the test file, with errors mapped to structured errors.
-- [ ] T045 [I] Implement `probe`.
-- [ ] T046 [T] [P] [W] Parse dshow device-list fixtures. [AC-13]
-- [ ] T047 [I] Implement dshow parsing.
-- [ ] T048 [T] [P] [L] Parse v4l2 device-list fixtures. [AC-13]
-- [ ] T049 [I] Implement v4l2 parsing.
+- [x] T040 [T] A still at `00:00:02` gives a PNG. `00:00:12` gives `E_SEEK_OUT_OF_RANGE` with exit 5. [AC-5]
+- [x] T041 [I] Implement still from a file.
+- [x] T042 [T] A still from a live lavfi source, with golden tests for the dshow and v4l2 variants.
+- [x] T043 [I] Implement live stills.
+- [x] T044 [T] [P] `probe` on the test file, with errors mapped to structured errors.
+- [x] T045 [I] Implement `probe`.
+- [x] T046 [T] [P] [W] Parse dshow device-list fixtures. [AC-13]
+- [x] T047 [I] Implement dshow parsing.
+- [x] T048 [T] [P] [L] Parse v4l2 device-list fixtures. [AC-13]
+- [x] T049 [I] Implement v4l2 parsing.
+
+Review of the device tasks (T046–T049):
+- [x] Pinned dshow fixture, type read from the trailing parenthesis, CRLF kept. [AC-13]
+- [x] Names keep an embedded quote, parentheses, and UTF-8. Identical names stay distinct by alternative name.
+- [x] A non-empty listing that yields no devices returns `E_FFMPEG_INCOMPATIBLE`. An empty listing does not.
+- [x] Fuzz targets cover both parsers.
+- [x] Linux devices come from `/dev/video*` and sysfs. A text line that is not a `/dev/video*` node does not rename the next device. `/dev/media*` and metadata nodes stay out.
+- [x] Parser tests run on Windows and Linux.
 
 ## Phase 4: Record, stop, the MKV-to-MP4 flow and recover
 - [ ] T050 [T] Integration: record lavfi to `out.mp4` for 5 s with `--preset high`. A `.rec.mkv` is written first, then remuxed, and the MP4 is a verified H.264 file of 5 s ±0.5 s. [AC-1]

@@ -8,6 +8,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"image"
+	"image/png"
 	"io"
 	"os"
 	"strconv"
@@ -52,8 +54,27 @@ func run(args, env []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	case hasArg(args, "-list_devices"):
 		io.WriteString(stdout, devicesText)
 		return exitCode(ev)
+	case hasArg(args, "-show_format") || hasArg(args, "-show_streams"):
+		if ev["FFCR_FAKE_EXIT"] != "" {
+			return exitCode(ev)
+		}
+		io.WriteString(stdout, probeJSON)
+		return 0
 	}
 	outPath := fileArg(args)
+	if ev["FFCR_FAKE_STILL"] == "1" {
+		if outPath == "" {
+			fmt.Fprintln(stderr, "still output is missing")
+			return 1
+		}
+		w := atoiDefault(ev["FFCR_FAKE_WIDTH"], 2)
+		h := atoiDefault(ev["FFCR_FAKE_HEIGHT"], 2)
+		if err := writePNG(outPath, w, h); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		return exitCode(ev)
+	}
 	if raw := ev["FFCR_FAKE_ENOSPC_AFTER"]; raw != "" {
 		n, _ := strconv.Atoi(raw)
 		if outPath != "" && n > 0 {
@@ -113,6 +134,22 @@ func run(args, env []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			return exitCode(ev)
 		}
 	}
+}
+
+func writePNG(path string, width, height int) error {
+	if width < 1 {
+		width = 1
+	}
+	if height < 1 {
+		height = 1
+	}
+	img := image.NewNRGBA(image.Rect(0, 0, width, height))
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return png.Encode(f, img)
 }
 
 func writeFrames(w io.Writer, count, width, height, fps int, kind string) {
@@ -241,6 +278,8 @@ const formatsText = "File formats:\n" +
 	" D  lavfi            Libavfilter virtual input device\n" +
 	" D  dshow            DirectShow capture\n" +
 	" D  v4l2             Video4Linux2\n"
+
+const probeJSON = `{"format":{"duration":"5.000000","format_name":"mp4"},"streams":[{"codec_type":"video","codec_name":"h264","width":320,"height":240}]}` + "\n"
 
 const devicesText = "[dshow @ 0] DirectShow video devices\n" +
 	"[dshow @ 0]  \"USB Capture\"\n" +

@@ -37,7 +37,7 @@
 /internal/stillfeed/    # PPM frame reader, latest-frame double buffer, PNG/JPG encode, atomic write
 /internal/devlock/      # per-device lock: lock_windows.go (named mutex), lock_unix.go (flock)
 /internal/diskfree/     # free-space probe interface (+ fake for tests)
-/internal/devices/      # dshow/v4l2 list parsing
+/internal/devices/      # dshow listing parser; Linux lists /dev/video* and sysfs names
 /internal/protocol/     # envelopes, error codes, exit mapping
 /internal/server/       # stdio JSON-lines server only (no HTTP in v1)
 /internal/logx/         # structured logger with redaction

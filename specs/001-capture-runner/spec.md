@@ -135,7 +135,7 @@ ffcr serve   --stdio
 - **FR-4 Presets** map to fixed, reviewed argument sets kept in a single table, covered by golden tests.
 - **FR-5 Duration** is bounded (1 s to 12 h). With no duration, recording continues until `stop` or a guard (§4.3) ends it.
 - **FR-6 Still from a file at a timestamp** uses an accurate seek, takes one frame and writes the image. A timestamp beyond the end gives `E_SEEK_OUT_OF_RANGE`. A still from a live source that isn't recording takes the next frame.
-- **FR-7 Devices:** on Windows, the tool parses the dshow `-list_devices` output. On Linux, it enumerates `/dev/video*`. It returns `[{kind, name, alt_name, type}]`.
+- **FR-7 Devices:** on Windows, the tool parses the dshow `-list_devices` output (`ffmpeg -hide_banner -list_devices true -f dshow -i dummy`). On Linux, it enumerates `/dev/video*` and reads each name from `/sys/class/video4linux/videoN/name`. It does not use v4l2-ctl. A node whose sysfs `index` is not 0 is skipped when another node shares its device identity, which drops a metadata-only node and keeps the capture node. It returns `[{kind, name, alt_name, type}]`.
 - **FR-8 Progress:** in pipe mode, `record` emits progress events (`frame`, `fps`, `time`, `size_bytes`, `drop_frames`, `dup_frames`) at most once per second.
 - **FR-9 Concurrency:**
   - **One recording per device**, across all tool instances on the machine. A second request on the same device gives `E_DEVICE_BUSY` (exit 4), and the first recording is unaffected (§4.4).
