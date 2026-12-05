@@ -84,10 +84,10 @@
 ## Phase 3: Stills (not recording), probe and devices
 - [x] T040 [T] A still at `00:00:02` gives a PNG. `00:00:12` gives `E_SEEK_OUT_OF_RANGE` with exit 5. [AC-5]
 - [x] T041 [I] Implement still from a file.
-- [ ] T042 [T] A still from a live lavfi source, with golden tests for the dshow and v4l2 variants.
-- [ ] T043 [I] Implement live stills.
-- [ ] T044 [T] [P] `probe` on the test file, with errors mapped to structured errors.
-- [ ] T045 [I] Implement `probe`.
+- [x] T042 [T] A still from a live lavfi source, with golden tests for the dshow and v4l2 variants.
+- [x] T043 [I] Implement live stills.
+- [x] T044 [T] [P] `probe` on the test file, with errors mapped to structured errors.
+- [x] T045 [I] Implement `probe`.
 - [ ] T046 [T] [P] [W] Parse dshow device-list fixtures. [AC-13]
 - [ ] T047 [I] Implement dshow parsing.
 - [ ] T048 [T] [P] [L] Parse v4l2 device-list fixtures. [AC-13]
