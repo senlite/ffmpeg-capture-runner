@@ -24,8 +24,8 @@ The initial releases use a pinned, ready-made GPL build from [BtbN/FFmpeg-Builds
 
 | Platform | BtbN release tag | Asset | SHA-256 |
 |---|---|---|---|
-| windows-amd64 | `TODO: filled in by the build round` | `TODO` | `TODO: checksum placeholder` |
-| linux-amd64 | `TODO: filled in by the build round` | `TODO` | `TODO: checksum placeholder` |
+| windows-amd64 | `autobuild-2026-12-03-12-48` | `ffmpeg-n8.1.4-win64-gpl-8.1.zip` | `c20a76695d3f14e1a2fb5923782522d58ebda1937ec97c077ae39a5b388aa517` |
+| linux-amd64 | `autobuild-2026-12-03-12-48` | `ffmpeg-n8.1.4-linux64-gpl-8.1.tar.xz` | `e832b4561680cc0980dbeac8f02c6dcdb5a1a5f97ae8f9ea689df280603bc826` |
 
 ## Using FFmpeg from another location
 

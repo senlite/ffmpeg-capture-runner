@@ -10,7 +10,10 @@ Release bundles of `ffcr` may ship a ready-made FFmpeg build next to the `ffcr` 
 |---|---|
 | Provider | BtbN FFmpeg-Builds, <https://github.com/BtbN/FFmpeg-Builds> |
 | Build flavour | `gpl` (built with `--enable-gpl`, including libx264) |
-| Pinned release tag, asset URL and SHA-256 | recorded in `packaging/ffmpeg.lock.json` (to be filled in by the build round) |
+| Pinned release tag | `autobuild-2026-12-03-12-48` (FFmpeg n8.1.4, GPL) |
+| Windows asset | `ffmpeg-n8.1.4-win64-gpl-8.1.zip` SHA-256 `c20a76695d3f14e1a2fb5923782522d58ebda1937ec97c077ae39a5b388aa517` |
+| Linux asset | `ffmpeg-n8.1.4-linux64-gpl-8.1.tar.xz` SHA-256 `e832b4561680cc0980dbeac8f02c6dcdb5a1a5f97ae8f9ea689df280603bc826` |
+| Record | `packaging/ffmpeg.lock.json` |
 | Licence | GNU General Public License. The exact version is recorded in `ffmpeg/BUILDINFO.txt` and in the `-version` and `-buildconf` output of the pinned build |
 | Licence text | `ffmpeg/COPYING.GPL`, included in every release bundle |
 | Corresponding source | The FFmpeg, x264 and other GPL component source archives for the pinned build are mirrored as assets of the matching GitHub release of this repository and linked from the `NOTICE` file in the release |
