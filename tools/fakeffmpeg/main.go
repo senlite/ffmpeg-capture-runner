@@ -32,6 +32,9 @@ func run(args, env []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			return 1
 		}
 	}
+	if ev["FFCR_FAKE_HANG"] == "1" {
+		block()
+	}
 	switch {
 	case hasArg(args, "-version"):
 		io.WriteString(stdout, versionText)
@@ -43,12 +46,12 @@ func run(args, env []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			io.WriteString(stdout, encodersText)
 		}
 		return exitCode(ev)
+	case hasArg(args, "-formats"):
+		io.WriteString(stdout, formatsText)
+		return exitCode(ev)
 	case hasArg(args, "-list_devices"):
 		io.WriteString(stdout, devicesText)
 		return exitCode(ev)
-	}
-	if ev["FFCR_FAKE_HANG"] == "1" {
-		block()
 	}
 	outPath := fileArg(args)
 	if raw := ev["FFCR_FAKE_ENOSPC_AFTER"]; raw != "" {
@@ -233,6 +236,11 @@ const encodersText = " V..... libx264              libx264 H.264 / AVC / MPEG-4 
 const encodersNoX264 = " V..... mpeg4                MPEG-4 part 2\n" +
 	" V..... png                  PNG (Portable Network Graphics) image\n" +
 	" V..... mjpeg                Motion JPEG\n"
+
+const formatsText = "File formats:\n" +
+	" D  lavfi            Libavfilter virtual input device\n" +
+	" D  dshow            DirectShow capture\n" +
+	" D  v4l2             Video4Linux2\n"
 
 const devicesText = "[dshow @ 0] DirectShow video devices\n" +
 	"[dshow @ 0]  \"USB Capture\"\n" +
